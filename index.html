@@ -587,10 +587,10 @@ html.intro { overflow: hidden; }
 @keyframes introLift { to { transform: translateY(calc(-100% - 12px)); } }
 .intro-splash > div { padding-inline: 1.5rem; }
 .intro-splash__lockup { display: flex; justify-content: center; align-items: center; gap: clamp(.8rem, 2.5vw, 1.4rem); }
-.intro-splash__mark { width: clamp(4rem, 14vw, 7rem); height: auto; overflow: hidden; border-radius: 12%; animation: introMark .6s var(--spring) .1s both; }
+.intro-splash__mark { width: clamp(3.2rem, 13vw, 7rem); height: auto; overflow: hidden; border-radius: 12%; animation: introMark .6s var(--spring) .1s both; }
 .intro-splash__band { animation: introBand .45s var(--ease-out) .45s both; }
 .intro-splash__sg { animation: introFade .35s var(--ease-out) .55s both; }
-.intro-splash__name { font-size: clamp(2.6rem, 10vw, 5.5rem); font-weight: 850; line-height: .9; letter-spacing: -.02em; font-stretch: 72%; animation: introStretch .8s var(--ease-out) .5s both; }
+.intro-splash__name { white-space: nowrap; font-size: clamp(2.1rem, 9.5vw, 5.5rem); font-weight: 850; line-height: .9; letter-spacing: -.02em; font-stretch: 72%; animation: introStretch .8s var(--ease-out) .5s both; }
 .intro-splash__name span { color: var(--amarillo); }
 .intro-splash__rule { display: block; height: 3px; margin-top: clamp(1rem, 3vw, 1.6rem); background: var(--amarillo); transform-origin: left center; animation: introDraw .7s var(--ease-in-out) .85s both; }
 .intro-splash__trades { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.1rem; margin-top: .9rem; padding: 0; list-style: none; font-size: var(--t-s); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #B9C2BE; }
@@ -599,7 +599,7 @@ html.intro { overflow: hidden; }
 @keyframes introMark { from { transform: scale(.4) rotate(-8deg); opacity: 0; } }
 @keyframes introBand { from { transform: translateX(-100%); } }
 @keyframes introFade { from { opacity: 0; } }
-@keyframes introStretch { from { font-stretch: 125%; opacity: 0; letter-spacing: .1em; clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes introStretch { from { font-stretch: 62%; opacity: 0; transform: translateY(.25em); filter: blur(6px); } }
 @keyframes introDraw { from { transform: scaleX(0); } }
 @keyframes introUp { from { opacity: 0; transform: translateY(10px); } }
 /* Revelado del hero al subir la persiana */
