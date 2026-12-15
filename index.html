@@ -296,6 +296,32 @@ p { text-wrap: pretty; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.6rem; }
 .hero-note { margin-top: .9rem; font-size: var(--t-s); color: var(--grafito-2); }
 
+/* Subrayado de marca bajo "Un solo llamado." */
+.hero h1 .hl { position: relative; isolation: isolate; white-space: nowrap; }
+.hero h1 .hl::after {
+  content: ""; position: absolute; z-index: -1; left: -.04em; right: -.04em; bottom: .06em; height: .2em;
+  background: var(--amarillo); border-radius: 2px; transform-origin: left center;
+}
+
+/* Entrada del hero */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero h1 .w { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+  .js .hero h1 .w > span { display: inline-block; animation: hero-word .85s var(--ease-out) both; animation-delay: calc(140ms + var(--i) * 45ms); }
+  .js .hero h1 .hl::after { animation: hero-mark .7s var(--ease-in-out) 1.05s both; }
+  .js .hero-kicker { animation: hero-rise .7s var(--ease-out) both; }
+  .js .hero-lead { animation: hero-rise .8s var(--ease-out) .55s both; }
+  .js .hero-actions > * { animation: hero-rise .8s var(--ease-out) both; }
+  .js .hero-actions > :nth-child(1) { animation-delay: .7s; }
+  .js .hero-actions > :nth-child(2) { animation-delay: .78s; }
+  .js .hero-note { animation: hero-fade .8s ease .95s both; }
+  .js .hero figure { animation: hero-card 1s var(--ease-out) .35s both; }
+  @keyframes hero-word { from { transform: translateY(110%); } }
+  @keyframes hero-mark { from { transform: scaleX(0); } }
+  @keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes hero-fade { from { opacity: 0; } }
+  @keyframes hero-card { from { opacity: 0; transform: translateY(28px) rotate(1.5deg) scale(.97); } }
+}
+
 /* Chat de ejemplo */
 .chat {
   position: relative; background: #E6DDD3; border-radius: 20px; overflow: hidden;
@@ -612,7 +638,26 @@ details[open] .faq-icon { transform: rotate(45deg); background: var(--amarillo);
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
         Córdoba Capital y Gran Córdoba
       </p>
-      <h1 id="titulo">Plomero, gasista y electricista en Córdoba. <span class="h1-tail">Un solo llamado.</span></h1>
+      <h1 id="titulo">Plomero, gasista y electricista en Córdoba. <span class="h1-tail"><span class="hl">Un solo llamado.</span></span></h1>
+      <script>
+      /* Título palabra por palabra (antes del primer pintado, sin parpadeo) */
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let i = 0;
+        const split = node => [...node.childNodes].forEach(n => {
+          if (n.nodeType === 1) return split(n);
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(t => {
+            if (!t) return;
+            if (/^\s+$/.test(t)) return frag.append(t);
+            const w = document.createElement('span'), inner = document.createElement('span');
+            w.className = 'w'; inner.textContent = t; inner.style.setProperty('--i', i++);
+            w.append(inner); frag.append(w);
+          });
+          n.replaceWith(frag);
+        });
+        split(document.getElementById('titulo'));
+      }
+      </script>
       <p class="hero-lead">También albañilería y pintura. Mandanos una foto del problema por WhatsApp y te pasamos el presupuesto, sin cargo.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="https://wa.me/5493512049232?text=Hola%20Santiago%2C%20vengo%20de%20la%20web.%20Necesito%20un%20presupuesto%20para%3A%20" target="_blank" rel="noopener">
@@ -1067,10 +1112,10 @@ details[open] .faq-icon { transform: rotate(45deg); background: var(--amarillo);
     bubbles.forEach(b => b.classList.add('is-in'));
   } else {
     const show = (i, t) => setTimeout(() => bubbles[i].classList.add('is-in'), t);
-    show(0, 250); show(1, 650);
-    setTimeout(() => typing.classList.add('is-on'), 1150);
-    setTimeout(() => { typing.classList.remove('is-on'); bubbles[2].classList.add('is-in'); }, 2350);
-    show(3, 3000);
+    show(0, 850); show(1, 1250);
+    setTimeout(() => typing.classList.add('is-on'), 1750);
+    setTimeout(() => { typing.classList.remove('is-on'); bubbles[2].classList.add('is-in'); }, 2950);
+    show(3, 3600);
   }
 
   /* Carrusel de opiniones: scroll-snap nativo + botones + puntos */
