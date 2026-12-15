@@ -572,10 +572,63 @@ details[open] .faq-icon { transform: rotate(45deg); background: var(--amarillo);
   .action-bar.is-visible { opacity: 1; visibility: visible; }
   .faq-icon { transition: background-color .2s ease; }
 }
+
+/* ═════════ Intro de entrada (una vez por sesión) ═════════ */
+.intro-splash { display: none; }
+html.intro { overflow: hidden; }
+.intro .intro-splash, .intro-splash.is-out {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 300; cursor: pointer;
+  color: var(--papel); background-color: var(--grafito);
+  background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size: 32px 32px; background-position: center;
+  border-bottom: 10px solid var(--amarillo);
+}
+.intro-splash.is-out { animation: introLift .75s var(--ease-in-out) forwards; pointer-events: none; }
+@keyframes introLift { to { transform: translateY(calc(-100% - 12px)); } }
+.intro-splash > div { padding-inline: 1.5rem; }
+.intro-splash__lockup { display: flex; justify-content: center; align-items: center; gap: clamp(.8rem, 2.5vw, 1.4rem); }
+.intro-splash__mark { width: clamp(4rem, 14vw, 7rem); height: auto; overflow: hidden; border-radius: 12%; animation: introMark .6s var(--spring) .1s both; }
+.intro-splash__band { animation: introBand .45s var(--ease-out) .45s both; }
+.intro-splash__sg { animation: introFade .35s var(--ease-out) .55s both; }
+.intro-splash__name { font-size: clamp(2.6rem, 10vw, 5.5rem); font-weight: 850; line-height: .9; letter-spacing: -.02em; font-stretch: 72%; animation: introStretch .8s var(--ease-out) .5s both; }
+.intro-splash__name span { color: var(--amarillo); }
+.intro-splash__rule { display: block; height: 3px; margin-top: clamp(1rem, 3vw, 1.6rem); background: var(--amarillo); transform-origin: left center; animation: introDraw .7s var(--ease-in-out) .85s both; }
+.intro-splash__trades { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.1rem; margin-top: .9rem; padding: 0; list-style: none; font-size: var(--t-s); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #B9C2BE; }
+.intro-splash__trades li { animation: introUp .4s var(--ease-out) calc(1.05s + var(--i) * 90ms) both; }
+.intro-splash__skip { position: absolute; bottom: max(1.5rem, env(safe-area-inset-bottom)); font-size: var(--t-xs); color: #8E9894; animation: introFade .4s ease .6s both; }
+@keyframes introMark { from { transform: scale(.4) rotate(-8deg); opacity: 0; } }
+@keyframes introBand { from { transform: translateX(-100%); } }
+@keyframes introFade { from { opacity: 0; } }
+@keyframes introStretch { from { font-stretch: 125%; opacity: 0; letter-spacing: .1em; clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes introDraw { from { transform: scaleX(0); } }
+@keyframes introUp { from { opacity: 0; transform: translateY(10px); } }
+/* Revelado del hero al subir la persiana */
+@media (prefers-reduced-motion: no-preference) {
+  .intro .hero-grid > div > *, .intro .hero-grid > figure { opacity: 0; }
+  .intro-reveal .hero-grid > div > *, .intro-reveal .hero-grid > figure { animation: introUp .6s var(--ease-out) both; animation-delay: calc(.25s + var(--d, 0) * 70ms); }
+  .intro-reveal .hero-grid > div > :nth-child(2) { --d: 1; }
+  .intro-reveal .hero-grid > div > :nth-child(3) { --d: 2; }
+  .intro-reveal .hero-grid > div > :nth-child(4) { --d: 3; }
+  .intro-reveal .hero-grid > div > :nth-child(5) { --d: 4; }
+  .intro-reveal .hero-grid > figure { --d: 3; }
+}
 </style>
 </head>
 <body>
 <script>document.documentElement.classList.add('js');</script>
+<script>try{if(!sessionStorage.getItem('sg-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
+<div class="intro-splash" id="intro" aria-hidden="true">
+  <div>
+    <div class="intro-splash__lockup">
+      <svg class="intro-splash__mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#FFC20E"/><path class="intro-splash__band" d="M0 26h32v6H0z" fill="#1D2422"/><text class="intro-splash__sg" x="16" y="20" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="14" fill="#1D2422">SG</text></svg>
+      <p class="intro-splash__name" translate="no">SG <span>Resuelve</span></p>
+    </div>
+    <span class="intro-splash__rule"></span>
+    <ul class="intro-splash__trades"><li style="--i:0">Plomería</li><li style="--i:1">Gas</li><li style="--i:2">Electricidad</li><li style="--i:3">Albañilería</li><li style="--i:4">Pintura</li></ul>
+  </div>
+  <p class="intro-splash__skip">Tocá para saltar</p>
+</div>
+<script>(function(){var d=document.documentElement,el=document.getElementById('intro');if(!d.classList.contains('intro')){el.remove();return}var done=0;function end(){if(done)return;done=1;try{sessionStorage.setItem('sg-intro','1')}catch(e){}el.classList.add('is-out');d.classList.add('intro-reveal');d.classList.remove('intro');setTimeout(function(){dispatchEvent(new Event('sg:intro-end'))},350);setTimeout(function(){el.remove()},900)}setTimeout(end,2400);el.addEventListener('pointerdown',end);addEventListener('keydown',end,{once:true})})();</script>
 
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
@@ -1066,11 +1119,16 @@ details[open] .faq-icon { transform: rotate(45deg); background: var(--amarillo);
   if (reduce) {
     bubbles.forEach(b => b.classList.add('is-in'));
   } else {
-    const show = (i, t) => setTimeout(() => bubbles[i].classList.add('is-in'), t);
-    show(0, 250); show(1, 650);
-    setTimeout(() => typing.classList.add('is-on'), 1150);
-    setTimeout(() => { typing.classList.remove('is-on'); bubbles[2].classList.add('is-in'); }, 2350);
-    show(3, 3000);
+    const playChat = () => {
+      const show = (i, t) => setTimeout(() => bubbles[i].classList.add('is-in'), t);
+      show(0, 250); show(1, 650);
+      setTimeout(() => typing.classList.add('is-on'), 1150);
+      setTimeout(() => { typing.classList.remove('is-on'); bubbles[2].classList.add('is-in'); }, 2350);
+      show(3, 3000);
+    };
+    /* Si se muestra la intro de entrada, el chat arranca cuando sube la persiana */
+    if (document.documentElement.classList.contains('intro')) addEventListener('sg:intro-end', playChat, { once: true });
+    else playChat();
   }
 
   /* Carrusel de opiniones: scroll-snap nativo + botones + puntos */
